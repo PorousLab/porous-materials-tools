@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tools for porous materials</title>
+<style>
+:root{--blue:#2a78d6;--orange:#eb6834;--aqua:#1baf7a;--yellow:#eda100;--grey:#8a8f98;--ink:#1d2330;--soft:#4a5160;--line:#dde1e8;--bg:#f6f7f9}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{margin:.2em 0;font-size:1.7rem;line-height:1.2}h2{font-size:1.2rem;margin:1.6em 0 .4em}h3{font-size:1.1rem;margin:0}
+.intro{max-width:70ch}.soft{color:var(--soft);font-size:.9rem}a{color:#1c5cab}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+.controls{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));align-items:end}
+label{display:block;font-size:.88rem;color:var(--soft)}
+label.off{opacity:.45}
+input,select{display:block;width:100%;font:inherit;color:var(--ink);padding:8px 10px;border:1px solid #b9c0cc;border-radius:6px;background:#fff;margin-top:3px;min-height:42px}
+input[type=range]{padding:0;border:0;accent-color:var(--blue)}
+input:focus-visible,select:focus-visible,[tabindex]:focus-visible,button:focus-visible{outline:3px solid #86b6ef;outline-offset:1px}
+input.bad{border-color:#d03b3b;background:#fdf1f1}
+.wide{grid-column:1/-1}.pair{display:grid;grid-template-columns:1fr 84px;gap:6px}
+svg{display:block;width:100%;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}svg text{fill:var(--ink)}svg text.s{fill:var(--soft);font-size:12px}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}tr.na td{color:#767c88;font-weight:400}
+#tip{position:fixed;z-index:9;max-width:300px;background:var(--ink);color:#fff;font-size:.86rem;line-height:1.4;padding:8px 11px;border-radius:6px;pointer-events:none;display:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.85rem;color:var(--soft);margin:.4em 0}.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px}
+footer{margin:2em 0;font-size:.85rem;color:var(--soft);max-width:75ch}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav a{background:#fff;border:1px solid #b9c0cc;border-radius:6px;padding:8px 12px;text-decoration:none;font-size:.92rem}
+
+/* phone: each ratio becomes a small stacked block */
+@media (max-width:600px){.tablewrap thead{display:none}.tablewrap table,.tablewrap tbody,.tablewrap tr,.tablewrap td{display:block;width:auto;min-width:0}.tablewrap tr{padding:10px 0;border-bottom:1px solid #dfe3ea}.tablewrap td{padding:2px 0;border:0}.tablewrap td:nth-child(2)::before{content:"Your value: ";font-weight:400}.tablewrap td:nth-child(3)::before{content:"Edge: "}}
+
+.card h2{margin:0 0 .2em;font-size:1.2rem}.card p{margin:0}
+</style></head><body><main>
+<h1>Tools for porous materials</h1>
+<p class="intro">Four free tools that go with the book <i>One Physics, Many Pores</i>, which is in preparation. They cover soil and rock, living tissue, food, medicine, buildings and industrial materials. They run in your browser and send nothing anywhere.</p>
+<section class="card"><h2><a href="regime-map/">Which physics rules your pore?</a></h2><p>Pick a material or drag the pore size, and see which effects matter there.</p></section>
+<section class="card"><h2><a href="calculators/">Eight calculators</a></h2><p>Short sums for flow, spreading, capillary rise, drying and more, each starting from a real case.</p></section>
+<section class="card"><h2><a href="translator/">Same equation, other field</a></h2><p>Find where a process law from one material has been used, or could be used, in another.</p></section>
+<section class="card"><h2><a href="datasets/">Open data</a></h2><p>Open 3D images of wood, bone, food, cement, batteries and rock, with the licence of each.</p></section>
+<footer><p>These are drafts. Example values are round teaching values, not measurements, and may still change. Do not use them for design or medical decisions.</p></footer>
+</main></body></html>

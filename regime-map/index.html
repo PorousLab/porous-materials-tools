@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regime map: which physics rules your pore?</title>
+<style>:root{--blue:#2a78d6;--orange:#eb6834;--aqua:#1baf7a;--yellow:#eda100;--grey:#8a8f98;--ink:#1d2330;--soft:#4a5160;--line:#dde1e8;--bg:#f6f7f9}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{margin:.2em 0;font-size:1.7rem;line-height:1.2}h2{font-size:1.2rem;margin:1.6em 0 .4em}h3{font-size:1.1rem;margin:0}
+.intro{max-width:70ch}.soft{color:var(--soft);font-size:.9rem}a{color:#1c5cab}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+.controls{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));align-items:end}
+label{display:block;font-size:.88rem;color:var(--soft)}
+label.off{opacity:.45}
+input,select{display:block;width:100%;font:inherit;color:var(--ink);padding:8px 10px;border:1px solid #b9c0cc;border-radius:6px;background:#fff;margin-top:3px;min-height:42px}
+input[type=range]{padding:0;border:0;accent-color:var(--blue)}
+input:focus-visible,select:focus-visible,[tabindex]:focus-visible,button:focus-visible{outline:3px solid #86b6ef;outline-offset:1px}
+input.bad{border-color:#d03b3b;background:#fdf1f1}
+.wide{grid-column:1/-1}.pair{display:grid;grid-template-columns:1fr 84px;gap:6px}
+svg{display:block;width:100%;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}svg text{fill:var(--ink)}svg text.s{fill:var(--soft);font-size:12px}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}tr.na td{color:#767c88;font-weight:400}
+#tip{position:fixed;z-index:9;max-width:300px;background:var(--ink);color:#fff;font-size:.86rem;line-height:1.4;padding:8px 11px;border-radius:6px;pointer-events:none;display:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.85rem;color:var(--soft);margin:.4em 0}.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px}
+footer{margin:2em 0;font-size:.85rem;color:var(--soft);max-width:75ch}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav a{background:#fff;border:1px solid #b9c0cc;border-radius:6px;padding:8px 12px;text-decoration:none;font-size:.92rem}
+
+/* phone: each ratio becomes a small stacked block */
+@media (max-width:600px){.tablewrap thead{display:none}.tablewrap table,.tablewrap tbody,.tablewrap tr,.tablewrap td{display:block;width:auto;min-width:0}.tablewrap tr{padding:10px 0;border-bottom:1px solid #dfe3ea}.tablewrap td{padding:2px 0;border:0}.tablewrap td:nth-child(2)::before{content:"Your value: ";font-weight:400}.tablewrap td:nth-child(3)::before{content:"Edge: "}}
+
+#zone{border-left:8px solid var(--blue)}#zone b{font-size:1.2rem}#zone p{margin:.3em 0 0}
+.row{cursor:default}.mat{cursor:pointer}.mat:hover .lab{text-decoration:underline}
+details summary{cursor:pointer;font-weight:600;padding:4px 0}
+</style></head><body><main>
+<p style="margin:0 0 .6em"><a href="../">All tools</a></p>
+<h1>Which physics rules your pore?</h1>
+<p class="intro">Pick a material, or drag the pore size. The bars show where each effect matters, and they move when you change the conditions. Companion to Chapter 3, Pore size sets the rules.</p>
+
+<div class="card"><div class="controls">
+ <label>Start from a material<select id="preset"></select></label>
+ <label>Pore diameter<span class="pair"><input id="d" type="number" step="any" min="0"><select id="du" aria-label="Unit of pore diameter"><option value="1e-9">nm</option><option value="1e-6">µm</option><option value="1e-3">mm</option></select></span></label>
+ <label>What fills the pores<select id="fluid"><option value="water">Water</option><option value="air">Air</option><option value="hydrogen">Hydrogen gas</option></select></label>
+ <label class="wide">Drag to change the pore size (0.2 nm to 2 cm)<input id="ds" type="range" min="-9.7" max="-1.7" step="0.01"></label>
+</div>
+<details id="cond" open><summary>Conditions</summary><div class="controls">
+ <label>Temperature (°C)<input id="T" type="number" step="any" min="0" max="100"></label>
+ <label>Mean pore velocity (µm/s)<input id="v" type="number" step="any" min="0"></label>
+ <label>Salt, ionic strength (mol/L)<input id="I" type="number" step="any" min="0.000001"></label>
+ <label>Molecule or particle size (nm)<input id="a" type="number" step="any" min="0.01"></label>
+ <label>Relative humidity (%)<input id="RH" type="number" step="any" min="1" max="99.9"></label>
+ <label>Gas pressure (bar)<input id="p" type="number" step="any" min="0.000001"></label>
+ <label>Sample size (mm)<input id="L" type="number" step="any" min="0.000001"></label>
+ <label>Free diffusion coefficient (10⁻⁹ m²/s)<input id="D" type="number" step="any" min="0.000001"></label>
+ <label>Reaction rate (1/s), 0 for none<input id="k" type="number" step="any" min="0"></label>
+</div></details></div>
+
+<div class="card" id="zone" aria-live="polite"></div>
+
+<h2>The map</h2>
+<div class="legend"><span><i style="background:#2a78d6"></i>● on at your pore size</span><span><i style="background:#c3c8d1"></i>○ off at your pore size</span><span><i style="border:1px dashed #8a8f98"></i>does not apply here</span></div>
+<div class="card"><div id="map"></div></div>
+
+<h2>The ratios behind it</h2>
+<div class="card tablewrap"><table><thead><tr><th>Ratio</th><th>Your value</th><th>Edge</th><th>What it means here</th></tr></thead><tbody id="ratios"></tbody></table></div>
+
+<h2>Who else has pores this size?</h2>
+<p class="intro" id="peers"></p>
+<div class="card"><div class="legend" id="fam"></div><div id="mats"></div><p class="soft">Click a material to move your pore size to the middle of its range. Conditions stay as they are.</p></div>
+
+<footer><p><b>How to read this.</b> Edges are soft. They mark where an effect starts to matter, not a switch. The Reynolds, Péclet and Bond numbers use the pore diameter; the book's chapters sometimes use grain size. The Thiele modulus uses the free diffusion coefficient, so the real value in a porous body is higher.</p>
+<p><b>Values to check.</b> Presets are round teaching values, not measurements of one sample. Water and gas properties change with temperature through standard fits whose source still has to be added to the book's reference list. Pore ranges are those of Figure 3.1.</p>
+<p>Draft companion tool for the book <i>One Physics, Many Pores</i>, which is in preparation. Values may still change. See also the <a href="../calculators/index.html">calculators</a> and the <a href="../translator/index.html">translator</a>.</p></footer>
+</main>
+<script>/* One Physics, Many Pores: companion physics library.
+   Every formula used by the regime map and the calculators lives here, in SI units.
+   Works in the browser (window.P) and in node (require). Tests: node companion/shared/test_physics.js */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.P = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const kB = 1.380649e-23, NA = 6.02214076e23, e = 1.602176634e-19, eps0 = 8.8541878128e-12;
+  const R = kB * NA, g = 9.81, Vm = 1.8e-5; // Vm: molar volume of water, m3/mol
+
+  /* ---------- fluid properties. T in deg C. Standard fits; source to be added to refs/ ---------- */
+  const K = t => t + 273.15;
+  const muWater = t => 2.414e-5 * Math.pow(10, 247.8 / (K(t) - 140));
+  const gammaWater = t => { const x = 1 - K(t) / 647.096; return 0.2358 * Math.pow(x, 1.256) * (1 - 0.625 * x); };
+  const epsWater = t => 87.740 - 0.40008 * t + 9.398e-4 * t * t - 1.410e-6 * t * t * t;
+  const rhoWater = 1000;
+  const GAS = {
+    air: { M: 0.02896, dm: 3.7e-10, mu0: 1.716e-5, S: 110.4 },
+    hydrogen: { M: 0.002016, dm: 2.75e-10, mu0: 8.41e-6, S: 97 }
+  };
+  const muGas = (gas, t) => { const G = GAS[gas], T = K(t), T0 = 273.15; return G.mu0 * Math.pow(T / T0, 1.5) * (T0 + G.S) / (T + G.S); };
+  const rhoGas = (gas, t, p) => p * GAS[gas].M / (R * K(t));
+
+  /* ---------- Chapter 3: lengths and ratios ---------- */
+  const meanFreePath = (gas, t, p) => kB * K(t) / (Math.SQRT2 * Math.PI * GAS[gas].dm ** 2 * p);
+  // I in mol/L; 2 NA e^2 (1000 I)
+  const debye = (I, t = 25, eps = epsWater(t)) => Math.sqrt(eps * eps0 * kB * K(t) / (2 * NA * e * e * I * 1000));
+  // meniscus radius of water in a wetting pore at relative humidity RH (0-1)
+  const kelvinRadius = (RH, t = 25) => 2 * gammaWater(t) * Vm / (R * K(t) * Math.log(1 / RH));
+  const kelvinRH = (rm, t = 25) => Math.exp(-2 * gammaWater(t) * Vm / (R * K(t) * rm));
+  const liquidPressure = (RH, t = 25) => R * K(t) / Vm * Math.log(RH);
+  const GT = 32e-9; // Gibbs-Thomson constant used in Chapter 11, K m
+  const meltingDrop = r => GT / r;
+  const capLength = (gamma, rho) => Math.sqrt(gamma / (rho * g));
+  const bond = (d, gamma, rho) => rho * g * d * d / gamma;
+  const reynolds = (rho, v, d, mu) => rho * v * d / mu;
+  const peclet = (v, d, D) => v * d / D;
+  const damkohler = (k, L, v) => v > 0 ? k * L / v : (k > 0 ? Infinity : 0);
+  const thiele = (k, L, D) => L * Math.sqrt(k / D);
+  const capillaryNumber = (mu, v, gamma) => mu * v / gamma;
+  // Renkin: pore diffusivity over free diffusivity; lam = molecule size / pore size
+  const renkin = lam => lam >= 1 ? 0 : (1 - lam) ** 2 * (1 - 2.104 * lam + 2.09 * lam ** 3 - 0.95 * lam ** 5);
+  const knudsenD = (d, M, t) => d / 3 * Math.sqrt(8 * R * K(t) / (Math.PI * M));
+
+  /* ---------- Chapter 4: Darcy and Kozeny-Carman ---------- */
+  const kozeny = (d, phi) => d * d * phi ** 3 / (180 * (1 - phi) ** 2);
+  const kozenyGrain = (k, phi) => Math.sqrt(180 * k * (1 - phi) ** 2 / phi ** 3);
+  const darcyFlux = (k, dp, mu, L) => k * dp / (mu * L);
+
+  /* ---------- Chapter 5: effective diffusion ---------- */
+  function effDiff(o) { // model: tau | archie | bruggeman | mq | F
+    const { D0, phi } = o, delta = o.delta ?? 1;
+    let De;
+    if (o.model === "tau") De = phi * delta * D0 / o.tau;
+    else if (o.model === "F") De = D0 / o.F;
+    else De = D0 * Math.pow(phi, { archie: 2, bruggeman: 1.5, mq: 4 / 3 }[o.model] ?? o.m);
+    return { De, Dapp: De / phi, tau: phi * D0 / De, NM: D0 / De };
+  }
+  const diffTime = (L, D) => L * L / D;
+
+  /* ---------- Chapter 6: dispersion ---------- */
+  function dispersion({ v, d, D0, Dp, alpha, L }) {
+    const t = L / v, DL = Dp + alpha * v;
+    return { t, DL, Pe: v * d / D0, sx: Math.sqrt(2 * DL * t), sxDiff: Math.sqrt(2 * Dp * t), st: Math.sqrt(2 * DL * t) / v };
+  }
+  const peRegime = Pe => Pe < 0.3 ? 1 : Pe < 5 ? 2 : Pe < 300 ? 3 : 4;
+
+  /* ---------- Chapter 7: capillarity ---------- */
+  const capPressure = (r, gamma, theta) => 2 * gamma * Math.cos(theta * Math.PI / 180) / r;
+  const jurin = (r, gamma, theta, rho) => capPressure(r, gamma, theta) / (rho * g);
+  const washburnL = (r, gamma, theta, mu, t) => Math.sqrt(r * gamma * Math.cos(theta * Math.PI / 180) * t / (2 * mu));
+  const washburnT = (r, gamma, theta, mu, L) => 2 * mu * L * L / (r * gamma * Math.cos(theta * Math.PI / 180));
+
+  /* ---------- Chapter 10: drying and heating ---------- */
+  function drying({ h, dT, rho, w, thick, faces, ell, Lv = 2.4e6 }) {
+    const E = h * dT / Lv;            // kg/m2/s from each open face
+    const water = rho * w * thick;    // kg per m2 of slab
+    const t1 = water / (E * faces);
+    const depth = thick / faces;      // distance the front has to travel
+    const slow = 1 + depth / (2 * ell); // mean slow-down when a dry layer grows from 0 to depth
+    return { E, water, t1, depth, tSlow: t1 * slow, endRate: 1 / (1 + depth / ell) };
+  }
+  const dryLayerRate = (delta, ell) => 1 / (1 + delta / ell);
+  const biot = (h, L, k) => h * L / k;
+  const heatTime = (L, k, rho, c) => L * L * rho * c / k;
+
+  /* ---------- number and unit formatting ---------- */
+  const sup = n => String(n).replace(/./g, c => ({ "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" })[c]);
+  function num(x, n = 2) {
+    if (x === Infinity) return "∞"; if (!isFinite(x)) return "n/a"; if (x === 0) return "0";
+    const a = Math.abs(x);
+    if (a >= 1e5 || a < 1e-3) { let [m, ex] = x.toExponential(n - 1).split("e"); return m.replace("-", "−") + " × 10" + sup(+ex); }
+    const r = Number(x.toPrecision(Math.max(n, a >= 100 ? 3 : n)));
+    return (Math.abs(r) >= 1e4 ? r.toLocaleString("en-US") : String(r)).replace("-", "−");
+  }
+  /* axis tick: a pure power of ten reads 10⁻⁸, not 1.0 × 10⁻⁸ */
+  const tick = x => num(x).replace(/^1\.0 × /, "");
+  const scaled = units => (x, n = 2) => {
+    if (x === Infinity) return "never (∞)"; if (!isFinite(x)) return "n/a"; if (x === 0) return "0";
+    const a = Math.abs(x); let u = units[0];
+    for (const c of units) if (a >= c[0] * 0.9995) u = c;
+    return num(x / u[0], n) + " " + u[1];
+  };
+  const len = scaled([[1e-9, "nm"], [1e-6, "µm"], [1e-3, "mm"], [1e-2, "cm"], [1, "m"], [1e3, "km"]]);
+  const time = scaled([[1e-9, "ns"], [1e-6, "µs"], [1e-3, "ms"], [1, "s"], [60, "min"], [3600, "h"], [86400, "days"], [86400 * 30.44, "months"], [86400 * 365.25, "years"]]);
+  const pres = scaled([[1, "Pa"], [1e3, "kPa"], [1e6, "MPa"]]);
+
+  return { kB, NA, R, g, GT, GAS, K, muWater, gammaWater, epsWater, rhoWater, muGas, rhoGas, meanFreePath, debye, kelvinRadius, kelvinRH,
+    liquidPressure, meltingDrop, capLength, bond, reynolds, peclet, damkohler, thiele, capillaryNumber, renkin, knudsenD, kozeny, kozenyGrain,
+    darcyFlux, effDiff, diffTime, dispersion, peRegime, capPressure, jurin, washburnL, washburnT, drying, dryLayerRate, biot, heatTime,
+    num, tick, len, time, pres };
+});
+</script><script>/* Small helpers shared by the companion pages. */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const tipEl = document.createElement("div"); tipEl.id = "tip"; tipEl.setAttribute("role", "status"); document.body.append(tipEl);
+function showTip(t, x, y) {
+  tipEl.textContent = t; tipEl.style.display = "block";
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  tipEl.style.left = Math.max(6, Math.min(x + 14, innerWidth - w - 6)) + "px";
+  tipEl.style.top = (y + h + 20 > innerHeight ? y - h - 12 : y + 16) + "px";
+}
+const hideTip = () => tipEl.style.display = "none";
+document.addEventListener("pointermove", ev => { const t = ev.target.closest?.("[data-tip]"); t ? showTip(t.dataset.tip, ev.clientX, ev.clientY) : hideTip(); });
+document.addEventListener("focusin", ev => { const t = ev.target.closest?.("[data-tip]"); if (t && t.matches(":focus-visible")) { const b = t.getBoundingClientRect(); showTip(t.dataset.tip, b.left, b.bottom); } else hideTip(); });
+document.addEventListener("scroll", hideTip, true);
+
+/* One small line chart. series: [{name,color,f,dash}] with y=f(x); mark: [x,y]; refs: [{y|x,label}] */
+function plot(el, o) {
+  const W = Math.max(280, el.clientWidth), H = 250, m = { l: 62, r: 22, t: 14, b: 44 };
+  const N = 120, lx = o.xlog, ly = o.ylog, tx = v => lx ? Math.log10(v) : v, ty = v => ly ? Math.log10(v) : v;
+  const [x0, x1] = o.x.map(tx), xs = [...Array(N + 1)].map((_, i) => { const u = x0 + (x1 - x0) * i / N; return lx ? 10 ** u : u; });
+  const data = o.series.map(s => xs.map(x => [x, s.f(x)]).filter(p => isFinite(p[1]) && (!ly || p[1] > 0)));
+  const ys = data.flat().map(p => p[1]).concat(o.mark ? [o.mark[1]] : [], (o.refs || []).filter(r => r.y).map(r => r.y)).filter(y => isFinite(y) && (!ly || y > 0));
+  let y0 = o.y0 ?? Math.min(...ys.map(ty)), y1 = o.y1 ?? Math.max(...ys.map(ty));
+  if (ly) { y0 = Math.floor(y0 + 1e-9); y1 = Math.ceil(y1 - 1e-9); if (y1 === y0) y1++; }
+  const X = v => m.l + (tx(v) - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (ty(v) - y0) / (y1 - y0) * (H - m.t - m.b);
+  const ticks = (a, b, log, max, time) => {
+    if (log) { const st = Math.max(1, Math.ceil((b - a) / max)), r = []; for (let k = Math.ceil(a - 1e-9); k <= b + 1e-9; k += st) r.push(10 ** k); return r; }
+    const raw = (b - a) / max, nice = time && [60, 300, 600, 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400, 172800, 432000, 864000].find(q => q >= raw);
+    if (nice) { const r = []; for (let k = 0; k * nice <= b; k++) r.push(k * nice); return r; }
+    const p = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 5, 10].find(q => q * p >= raw) * p, r = []; for (let k = Math.ceil(a / st); k * st <= b + 1e-9; k++) r.push(+(k * st).toPrecision(6)); return r;
+  };
+  const fx = o.fx || (v => P.num(v)), fy = o.fy || (v => P.num(v)), tkx = o.fx || P.tick, tky = o.fy || P.tick; let s = "";
+  for (const t of ticks(y0, y1, ly, 5)) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e6e9ee"/><text class="s" x="${m.l - 7}" y="${Y(t) + 4}" text-anchor="end">${tky(t)}</text>`;
+  for (const t of ticks(x0, x1, lx, W < 420 ? 5 : 7, o.time)) s += `<line y1="${H - m.b}" y2="${H - m.b + 4}" x1="${X(t)}" x2="${X(t)}" stroke="#b9c0cc"/><text class="s" x="${X(t)}" y="${H - m.b + 17}" text-anchor="middle">${tkx(t)}</text>`;
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="#b9c0cc"/><text class="s" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${esc(o.xl)}</text>`;
+  for (const r of o.refs || []) {
+    if (r.y && ty(r.y) >= y0 && ty(r.y) <= y1) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(r.y)}" y2="${Y(r.y)}" stroke="#8a8f98" stroke-dasharray="5 4"/><text class="s" x="${W - m.r - 2}" y="${Y(r.y) - 5}" text-anchor="end">${esc(r.label)}</text>`;
+  }
+  data.forEach((d, i) => { const c = o.series[i]; s += `<path fill="none" stroke="${c.color}" stroke-width="2" ${c.dash ? `stroke-dasharray="${c.dash}"` : ""} d="${d.filter(p => ty(p[1]) >= y0 - 1e-6 && ty(p[1]) <= y1 + 1e-6).map((p, j) => (j ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("")}"/>`; });
+  if (o.mark && tx(o.mark[0]) >= x0 && tx(o.mark[0]) <= x1 && isFinite(ty(o.mark[1])) && ty(o.mark[1]) >= y0 && ty(o.mark[1]) <= y1) {
+    const a = X(o.mark[0]), b = Y(o.mark[1]), left = a > W * .6;
+    s += `<circle cx="${a}" cy="${b}" r="6" fill="#1d2330" stroke="#fff" stroke-width="2"/><text x="${a + (left ? -10 : 10)}" y="${b < m.t + 24 ? b + 20 : b - 9}" text-anchor="${left ? "end" : "start"}" font-weight="600" stroke="#fff" stroke-width="4" paint-order="stroke">you</text>`;
+  }
+  s += `<line class="cross" y1="${m.t}" y2="${H - m.b}" stroke="#1d2330" stroke-width="1" visibility="hidden"/><rect class="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/>`;
+  el.innerHTML = `<div class="soft">${esc(o.yl)}</div><svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(o.yl + " against " + o.xl)}">${s}</svg>` +
+    (o.series.length > 1 ? `<div class="legend">${o.series.map(c => `<span><i style="background:${c.color}"></i>${esc(c.name)}</span>`).join("")}</div>` : "");
+  const hit = el.querySelector(".hit"), cross = el.querySelector(".cross");
+  hit.addEventListener("pointermove", ev => {
+    const bx = hit.getBoundingClientRect(), u = x0 + (x1 - x0) * Math.min(1, Math.max(0, (ev.clientX - bx.left) / bx.width)), x = lx ? 10 ** u : u;
+    cross.setAttribute("x1", X(x)); cross.setAttribute("x2", X(x)); cross.setAttribute("visibility", "visible");
+    showTip(`${o.xs || o.xl}: ${fx(x)}. ` + o.series.map(c => `${o.series.length > 1 ? c.name + ": " : ""}${fy(c.f(x))}`).join("; "), ev.clientX, ev.clientY); ev.stopPropagation();
+  });
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(); });
+}
+</script>
+<script>
+const ch = (n, f) => `Ch ${n}`;
+const C3 = ch(3), C4 = ch(4), C5 = ch(5), C6 = ch(6), C7 = ch(7), C8 = ch(8), C9 = ch(9), C11 = ch(11);
+// name, d (m), fluid, T, v (um/s), I, molecule (nm), RH %, p (bar), L (mm), D0 (1e-9), k (1/s)
+const PRE = [
+ ["Kidney filter, slit pores", 4.5e-9, "water", 37, 10, .15, 7, 50, 1, .0003, .09, 0],
+ ["Cartilage", 4e-9, "water", 37, .01, .15, .7, 50, 1, 2, .9, 0],
+ ["Bone, canaliculi", 3e-7, "water", 37, 20, .15, 7, 50, 1, .1, .09, 0],
+ ["Tissue scaffold with cells", 2.5e-4, "water", 37, 100, .15, .3, 50, 1, 5, 3, .001],
+ ["Tablet in the stomach", 1e-6, "water", 37, 0, .1, 1, 50, 1, 2, .7, 0],
+ ["Espresso puck", 4e-5, "water", 90, 1500, .05, .8, 50, 1, 12, 2, 0],
+ ["Bread crumb", 1e-3, "air", 25, 0, .1, .3, 90, 1, 30, 25000, 0],
+ ["Plant xylem, pit membrane", 3e-8, "water", 20, 100, .01, 20, 50, 1, .0005, .02, 0],
+ ["Fuel cell, catalyst layer", 3e-8, "air", 80, 0, .1, .3, 90, 1, .01, 25000, 100],
+ ["Catalyst pellet", 1e-8, "hydrogen", 100, 0, .1, .3, 5, 20, 2, 5000, 1],
+ ["Packed reactor, gaps between pellets", 1e-3, "water", 60, 5000, .05, .8, 50, 1, 500, 2, .001],
+ ["Brick wall, drying", 1e-6, "air", 20, 0, .1, .3, 60, 1, 50, 25000, 0],
+ ["Concrete, wet capillary pores", 1e-7, "water", 20, 0, .3, .4, 50, 1, 20, 1.5, 0],
+ ["Paper, wicking", 3e-6, "water", 20, 500, .01, 1, 50, 1, 10, .7, 0],
+ ["Slow sand filter", 1e-4, "water", 15, 100, .005, .3, 50, 1, 1000, 1.7, .0001],
+ ["Sandstone", 2e-5, "water", 25, 10, .5, .4, 50, 1, 50, 1.5, 0]
+];
+const FAM = ["Rocks and subsurface", "Soils and sediments", "Living tissues", "Foods", "Drugs and healthcare", "Buildings, paper, heritage", "Energy and designed materials"];
+const PAL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#ee7fac", "#008a17", "#6a4ce2"];
+const MAT = [["Zeolite", 6, .3e-9, 1.3e-9], ["Metal-organic framework", 6, .5e-9, 5e-9], ["Clay interlayer", 0, .3e-9, 2e-9], ["Cartilage", 2, 2e-9, 1e-8], ["Kidney barrier", 2, 3e-9, 1e-8], ["Mesoporous silica carrier", 4, 2e-9, 1e-8], ["Hydrogel", 4, 1e-9, 1e-7], ["Aerogel", 6, 2e-9, 1e-7], ["Brain extracellular space", 2, 2e-8, 8e-8], ["Shale", 0, 2e-9, 1e-6], ["Cement paste", 5, 1e-9, 1e-5], ["Mucus", 2, 2e-8, 5e-7], ["Bone canaliculi", 2, 1e-7, 5e-7], ["Tablet", 4, 1e-8, 1e-5], ["Battery electrode", 6, 1e-7, 1e-5], ["Brick and stone", 5, 1e-7, 1e-5], ["Paper", 5, 1e-7, 1e-5], ["Fuel-cell gas diffusion layer", 6, 1e-5, 5e-5], ["Espresso puck", 3, 1e-5, 1e-4], ["Sandstone", 0, 1e-6, 1e-4], ["Soil", 1, 1e-7, 5e-3], ["Slow sand filter", 1, 2e-5, 5e-4], ["Wood", 2, 5e-9, 5e-4], ["Tissue scaffold", 4, 5e-5, 5e-4], ["Trabecular bone", 2, 5e-4, 2e-3], ["Bread crumb", 3, 1e-4, 5e-3], ["Carbonate rock", 0, 1e-8, 1e-2], ["Rock fracture", 0, 1e-6, 1e-2], ["Gravel", 1, 1e-3, 1e-2]];
+const ZONES = [[2e-10, 1e-7, "#eef3fb", "Zone 1", "Zone 1: the walls are in charge", "Most of the fluid sits close to a surface. Charge, sorption, curvature and molecule size decide what gets through.", "#2a78d6"],
+ [1e-7, 1e-6, "#fdf3e1", "between", "Between Zone 1 and Zone 2", "Surfaces still matter, but bulk flow and capillarity are taking over. Check both sides.", "#eda100"],
+ [1e-6, 1e-3, "#e9f7f1", "Zone 2", "Zone 2: capillary and viscous forces", "Surface tension and viscosity set the rules. Darcy's law and wicking work well here.", "#1baf7a"],
+ [1e-3, 2e-2, "#f3f0fc", "Zone 3", "Zone 3: structure is in charge", "Gravity and inertia join in. The shape and connection of the large openings decide the flow.", "#6a4ce2"]];
+const LO = -9.7, HI = Math.log10(2e-2), clampD = d => Math.min(2e-2, Math.max(2e-10, d));
+const ids = ["T", "v", "I", "a", "RH", "p", "L", "D", "k"];
+let S = {};
+
+function setD(d) { d = clampD(d); S.d = d; const u = d < 1e-6 ? "1e-9" : d < 1e-3 ? "1e-6" : "1e-3"; $("#du").value = u; $("#d").value = +(d / u).toPrecision(3); $("#ds").value = Math.log10(d); $("#ds").setAttribute("aria-valuetext", P.len(d)); $("#d").classList.remove("bad"); }
+function load(i) { const r = PRE[i]; $("#fluid").value = r[2]; ids.forEach((k, j) => $("#" + k).value = r[3 + j]); setD(r[1]); readInputs(); }
+function readInputs() {
+  let ok = true;
+  for (const k of ids) { const el = $("#" + k), x = parseFloat(el.value), good = isFinite(x) && x >= +(el.min || -1e99) && x <= +(el.max || 1e99); el.classList.toggle("bad", !good); if (good) S[k] = x; else ok = false; }
+  S.fluid = $("#fluid").value; return ok;
+}
+
+function model() {
+  const gas = S.fluid !== "water", d = S.d, T = S.T, v = S.v * 1e-6, a = S.a * 1e-9, RH = S.RH / 100, p = S.p * 1e5, L = S.L * 1e-3, D = S.D * 1e-9, k = S.k;
+  const mu = gas ? P.muGas(S.fluid, T) : P.muWater(T), rho = gas ? P.rhoGas(S.fluid, T, p) : P.rhoWater;
+  const gam = P.gammaWater(T), mfp = gas ? P.meanFreePath(S.fluid, T, p) : NaN, lD = P.debye(S.I, T), rK = P.kelvinRadius(RH, T), lc = P.capLength(gam, P.rhoWater);
+  const inf = Infinity, noGas = "Only for gas in the pores", noLiq = "Only for water in the pores", still = "No flow set";
+  // name, from, to, applies, reason if not, explanation, surface effect?
+  const rows = [
+    ["Small molecules sieved by size", 3e-10, 2e-9, true, "", "Pores as narrow as a molecule let some in and keep others out. Fixed range, Chapter 3.", 1],
+    ["Charged layers on the walls overlap", 0, 6 * lD, !gas, noLiq, `The Debye length is ${P.len(lD)} at this salt level. Below six times that, the two walls feel each other. Less salt moves the edge right.`, 1],
+    [a >= d ? "Your molecule is too big to enter" : "Your molecule is slowed by the walls", 0, 20 * a, !gas, noLiq, a >= d ? `A molecule of ${P.len(a)} is wider than this pore, so it stays out. In pores up to ${P.len(20 * a)} it gets in but is slowed.` : `A molecule of ${P.len(a)} notices the walls once it is wider than 5% of the pore.`, 1],
+    ["Water vapour condenses", 0, 2 * rK, gas, noGas, `At ${P.num(S.RH, 3)}% humidity, pores below ${P.len(2 * rK)} fill with liquid water. Wetter air moves the edge right.`, 1],
+    ["Water freezes more than 0.1 °C late", 0, 2 * P.GT / .1, !gas, noLiq, "Ice in a small pore melts below 0 °C. The shift is about 32 divided by the pore radius in nm, in °C.", 1],
+    ["Salt or ice crystals can crack the wall", 1e-9, 2e-7, !gas, noLiq, "Only where salt or frost is present. Crystals in pores this small can push hard on the wall. Fixed range, Chapter 3.", 1],
+    ["Gas molecules hit the walls (Knudsen)", 0, 10 * mfp, gas, noGas, `The mean free path is ${P.len(mfp)}. Below ten times that, hits on the wall change the flow. Lower pressure moves the edge right.`, 1],
+    ["Gas slips along the walls", 10 * mfp, 1000 * mfp, gas, noGas, "Gas flows a little faster than the normal flow law says.", 1],
+    ["Bacteria get strained", 2e-7, 5e-6, !gas, noLiq, "A bacterium of about 1 µm is caught in throats of this size. Fixed range, Chapter 3.", 0],
+    ["Capillarity beats gravity", 0, lc, true, "", `Where water and air meet, the capillary length is ${P.len(lc)}. Water in narrower pores holds on against its own weight.`, 0],
+    ["Flow carries faster than diffusion", v ? D / v : inf, inf, v > 0, still, "Above this pore size the Péclet number at pore scale is larger than 1.", 0],
+    ["Inertia bends the flow", v ? mu / (rho * v) : inf, inf, v > 0, still, "Above this pore size the Reynolds number is larger than 1 and Darcy's law starts to bend (edge 1 to 10).", 0]
+  ].map(r => ({ name: r[0], lo: r[1], hi: r[2], ok: r[3], why: r[4], tip: r[5], surf: r[6], on: r[3] && d >= r[1] && d <= r[2] }));
+  const Kn = mfp / d, kr = d / 2 / lD, lam = a / d, Bo = P.bond(d, gam, P.rhoWater), Re = P.reynolds(rho, v, d, mu), Pe = P.peclet(v, d, D), Da = P.damkohler(k, L, v), Th = P.thiele(k, L, D), dT = P.meltingDrop(d / 2);
+  const n = P.num, V = (c, ...w) => w[c.findIndex(Boolean)] ?? w.at(-1);
+  const rat = [
+    ["Knudsen number, Kn", "mean free path / pore size", C3, gas, noGas, n(Kn), "0.001, 0.1, 10", V([Kn < .001, Kn < .1, Kn < 10], "Gas flows like a normal fluid.", "Normal flow with some slip at the walls.", "In between: wall hits and molecule hits both count.", "Molecules mostly hit the walls, not each other.")],
+    ["Wall charge, κr", "pore radius / Debye length", C8, !gas, noLiq, n(kr), "1 to 3", V([kr < 1, kr < 3], "The charged layers fill the pore. It can select ions by charge.", "The charged layers begin to overlap.", "The middle of the pore is normal salty water.")],
+    ["Molecule fit, λ", "molecule size / pore size", C5, !gas, noLiq, n(lam), "0.05 and 1", V([lam >= 1, lam > .05], "The molecule is wider than this pore. It stays out.", `It fits, but diffuses at about ${n(100 * P.renkin(lam))}% of its free speed in the pore.`, "The molecule hardly notices the walls.")],
+    ["Condensation, Kelvin diameter", "2 × Kelvin radius", C11, gas, noGas, P.len(2 * rK), "your pore size", d < 2 * rK ? "Your pore fills with liquid water from the air." : "Your pore stays dry, apart from a thin film."],
+    ["Freezing shift, ΔT", "32 K nm / pore radius", C11, !gas, noLiq, n(dT) + " °C", "0.1 °C", V([dT > 40, dT > .1], "So large that water here may never freeze in practice.", `Ice here melts near −${n(dT)} °C.`, "Water freezes as it does in a glass.")],
+    ["Bond number, Bo", "gravity / capillarity", C7, true, "", n(Bo), "1", V([Bo < .1, Bo < 1], "Capillary forces hold water in place against gravity.", "Both count, capillarity is still stronger.", "Gravity wins. Water drains out.")],
+    ["Reynolds number, Re", "inertia / viscosity", C4, v > 0, still, n(Re), "1 to 10", V([Re < 1, Re < 10], "Slow, orderly flow. Darcy's law holds.", "Darcy's law starts to bend.", "Inertia adds resistance. Use a Forchheimer term.")],
+    ["Péclet number, Pe", "flow / diffusion, over one pore", C6, v > 0, still, n(Pe), "0.3, 5, 300", ["Diffusion spreads the solute.", "Diffusion and flow both spread it.", "Flow through many paths spreads it.", "Flow alone spreads it."][P.peRegime(Pe) - 1]],
+    ["Damköhler number, Da", "flow time / reaction time", C9, k > 0 && v > 0, k > 0 ? still : "No reaction set", n(Da), "1", V([Da < .1, Da < 10], "The fluid leaves before it reacts much.", "Flow and reaction take about as long.", "The reaction finishes inside the sample.")],
+    ["Thiele modulus, Φ", "reaction / diffusion, over the sample", C9, k > 0, "No reaction set", n(Th), "0.3 and 3", V([Th < .3, Th < 3], "Diffusion feeds the whole sample.", "The inside gets less than the outside.", "Only an outer shell takes part.")],
+    ["Diffusion time", "sample size² / D₀", C5, true, "", P.time(P.diffTime(L, D)), "compare with flow time", "Time to diffuse across the sample in open fluid. Pores make it longer."],
+    ["Flow time", "sample size / velocity", C6, v > 0, still, P.time(L / v), "compare with diffusion time", v > 0 ? (P.diffTime(L, D) < L / v ? "Diffusion crosses the sample sooner than flow." : "Flow crosses the sample sooner than diffusion.") : ""]
+  ];
+  return { rows, rat, gas };
+}
+
+const axis = (W, m, y0, y1) => { let s = ""; const X = d => m + (Math.log10(d) - LO) / (HI - LO) * (W - 2 * m);
+  ZONES.forEach(z => s += `<rect x="${X(z[0])}" y="${y0}" width="${X(z[1]) - X(z[0])}" height="${y1 - y0}" fill="${z[2]}"/>`);
+  for (let e = -9; e <= -2; e++) { const x = X(10 ** e); s += `<line x1="${x}" x2="${x}" y1="${y0}" y2="${y1}" stroke="#fff"/>`; if (W > 520 || e % 3 === 0 || e === -2) s += `<text class="s" x="${x}" y="${y1 + 16}" text-anchor="middle">${P.len(10 ** e)}</text>`; }
+  return [s, X]; };
+
+function draw() {
+  const { rows, rat, gas } = model(), d = S.d;
+  [["I", gas], ["a", gas], ["RH", !gas], ["p", !gas]].forEach(([k, off]) => $("#" + k).closest("label").classList.toggle("off", off));
+  const z = ZONES.find(z => d <= z[1]) || ZONES[3], on = rows.filter(r => r.on), surf = on.filter(r => r.surf).length;
+  $("#zone").style.borderLeftColor = z[6];
+  $("#zone").innerHTML = `<b>${P.len(d)}. ${z[4]}</b><p>${z[5]}</p><p class="soft">${on.length ? "Switched on here: " + on.map(r => r.name.charAt(0).toLowerCase() + r.name.slice(1)).join("; ") + "." : "None of the effects on the map is switched on here."}${z === ZONES[2] && surf ? " Surface effects still reach into this zone under your conditions." : ""}</p>`;
+  // map
+  let W = Math.max(290, $("#map").clientWidth), m = 14, rh = 36, top = 24, H = top + rows.length * rh + 6, [s, X] = axis(W, m, top, H);
+  ZONES.forEach(q => { if (W > 520 || q[3] !== "between") s += `<text class="s" x="${(X(q[0]) + X(q[1])) / 2}" y="16" text-anchor="middle">${q[3]}</text>`; });
+  s += `<line x1="${X(d)}" x2="${X(d)}" y1="${top}" y2="${H}" stroke="#1d2330" stroke-width="2"/>`;
+  rows.forEach((r, i) => { const y = top + i * rh + 5, lo = clampD(r.lo || 2e-10), hi = clampD(r.hi), w = r.ok ? Math.max(0, X(hi) - X(lo)) : 0;
+    s += `<g class="row" tabindex="0" data-tip="${esc(r.ok ? r.tip : r.why + ".")}"><rect x="${m}" y="${y - 3}" width="${W - 2 * m}" height="${rh - 2}" fill="transparent"/>`;
+    s += r.ok ? (w > 1 ? `<rect x="${X(lo)}" y="${y + 17}" width="${w}" height="10" rx="4" fill="${r.on ? "#2a78d6" : "#c3c8d1"}"/>` : "") : `<rect x="${m}" y="${y + 18}" width="${W - 2 * m}" height="8" rx="4" fill="none" stroke="#b3b8c2" stroke-dasharray="3 4"/>`;
+    const txt = `${r.ok ? (r.on ? "●" : "○") : "–"} ${r.name}${r.ok ? (w > 1 ? "" : " (outside this range)") : W > 520 ? ". " + r.why : ""}`;
+    s += `<text x="${m + 6}" y="${y + 12}" ${r.on ? 'font-weight="600"' : r.ok ? "" : 'fill-opacity=".6"'} stroke="#fff" stroke-opacity=".75" stroke-width="4" paint-order="stroke">${esc(txt)}</text></g>`; });
+  $("#map").innerHTML = `<svg viewBox="0 0 ${W} ${H + 24}" height="${H + 24}" role="group" aria-label="Map of effects against pore size">${s}</svg>`;
+  // ratios
+  $("#ratios").innerHTML = rat.map(r => r[3] ? `<tr><td><b>${r[0]}</b><br><span class="soft">${r[1]}, ${r[2]}</span></td><td class="n">${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td></tr>` : `<tr class="na"><td>${r[0]}<br><span class="soft">${r[1]}, ${r[2]}</span></td><td>–</td><td>${r[6]}</td><td>${r[4]}.</td></tr>`).join("");
+  // materials
+  const hits = MAT.filter(q => d >= q[2] && d <= q[3]), fams = new Set(hits.map(q => q[1]));
+  $("#peers").innerHTML = hits.length ? `${hits.length} of the ${MAT.length} materials in Figure 3.1 have pores of ${P.len(d)}, from ${fams.size} ${fams.size > 1 ? "different families" : "family"}: <b>${hits.map(q => q[0]).join(", ")}</b>.` : `None of the materials in Figure 3.1 has pores of ${P.len(d)}.`;
+  const kh = 21; H = 4 + MAT.length * kh + 4; [s, X] = axis(W, m, 4, H);
+  s += `<line x1="${X(d)}" x2="${X(d)}" y1="4" y2="${H}" stroke="#1d2330" stroke-width="2"/>`;
+  MAT.forEach((q, i) => { const y = 4 + i * kh + 5, a = X(q[2]), b = X(q[3]), hit = hits.includes(q), tw = 7.2 * q[0].length + 10, right = b + tw < W - m, inside = !right && a - 6 * q[0].length - 7 < 0;
+    s += `<g class="mat" data-i="${i}" tabindex="0" role="button" aria-label="${q[0]}, ${P.len(q[2])} to ${P.len(q[3])}" data-tip="${q[0]}: ${P.len(q[2])} to ${P.len(q[3])}. ${FAM[q[1]]}."><rect x="${m}" y="${y - 4}" width="${W - 2 * m}" height="${kh}" fill="transparent"/><rect x="${a}" y="${y + 2}" width="${b - a}" height="9" rx="4" fill="${PAL[q[1]]}" opacity="${hit ? 1 : .4}"/><text class="lab" x="${right ? b + 7 : inside ? a + 7 : a - 7}" y="${y + 11}" text-anchor="${right || inside ? "start" : "end"}" ${hit ? 'font-weight="600"' : ""} stroke="#fff" stroke-opacity=".75" stroke-width="4" paint-order="stroke">${q[0]}</text></g>`; });
+  $("#mats").innerHTML = `<svg viewBox="0 0 ${W} ${H + 24}" height="${H + 24}" role="group" aria-label="Pore size ranges of materials">${s}</svg>`;
+}
+$("#fam").innerHTML = FAM.map((f, i) => `<span><i style="background:${PAL[i]}"></i>${f}</span>`).join("");
+$("#preset").innerHTML = PRE.map((r, i) => `<option value="${i}">${r[0]}</option>`).join("") + `<option value="x" hidden>Your own values</option>`;
+const own = () => $("#preset").value = "x";
+$("#preset").onchange = ev => { load(+ev.target.value); draw(); };
+$("#ds").oninput = ev => { setD(10 ** ev.target.value); own(); draw(); };
+$("#d").oninput = () => { const x = $("#d").value * $("#du").value, ok = x >= 1.99e-10 && x <= 2.01e-2; $("#d").classList.toggle("bad", !ok); if (ok) { S.d = x; $("#ds").value = Math.log10(x); own(); draw(); } };
+$("#du").onchange = $("#d").oninput;
+ids.forEach(k => $("#" + k).oninput = () => { readInputs(); own(); draw(); });
+$("#fluid").onchange = ev => { $("#D").value = { water: 1, air: 25000, hydrogen: 70000 }[ev.target.value]; readInputs(); own(); draw(); };
+const pick = el => { const q = MAT[el.dataset.i]; setD(Math.sqrt(q[2] * q[3])); own(); draw(); };
+$("#mats").addEventListener("click", ev => { const t = ev.target.closest(".mat"); if (t) pick(t); });
+$("#mats").addEventListener("keydown", ev => { const t = ev.target.closest(".mat"); if (t && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); const i = t.dataset.i; pick(t); $(`.mat[data-i="${i}"]`).focus(); } });
+let w0 = innerWidth; addEventListener("resize", () => { if (innerWidth !== w0) { w0 = innerWidth; draw(); } });
+if (innerWidth < 600) $("#cond").open = false;
+load(0); draw();
+</script></body></html>
